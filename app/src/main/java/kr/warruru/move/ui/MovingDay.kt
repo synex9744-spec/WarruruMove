@@ -146,10 +146,10 @@ private fun Stars(n: Int, modifier: Modifier) {
 
 @Composable
 private fun PopUp(game: MovingGame) {
-    // 덮인 페달을 포함해 아래 화면에는 터치를 전달하지 않는다.
-    Box(Modifier.fillMaxSize().background(Color(0xAB211328)).modalBarrier().padding(18.dp),
-        contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 368.dp).fillMaxWidth()
+    // 터치 차단막은 버튼의 부모가 아닌, 카드 뒤에 있는 별도의 형제 레이어다.
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Spacer(Modifier.matchParentSize().background(Color(0xAB211328)).modalBarrier())
+        Column(Modifier.padding(18.dp).widthIn(max = 368.dp).fillMaxWidth()
             .background(plum, RoundedCornerShape(26.dp)).verticalScroll(rememberScrollState())
             .padding(23.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(13.dp)) {
