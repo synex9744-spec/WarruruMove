@@ -45,7 +45,7 @@ data class Ride(
  */
 object Delivery {
     const val HZ = 120
-    const val GRACE_TICKS = 36
+    const val GRACE_TICKS = 1
     const val MIN_CARGO = 3
     private const val DT = 1.0 / HZ
 
