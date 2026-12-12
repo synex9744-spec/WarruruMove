@@ -64,6 +64,7 @@ internal fun RoadNotice(game: MovingGame, modifier: Modifier, compact: Boolean) 
             val r = game.ride
             when {
                 game.page == Page.READY -> "페달을 누르면 출발해요"
+                game.page != Page.DRIVE -> ""
                 r.dropAge < 1.0 -> listOf("화분", "상자", "소파", "작은 상자").getOrNull(5 - r.cargo)
                     ?.let { "앗, $it 떨어졌다!" }.orEmpty()
                 r.tension >= .94 -> "와르르!  속도를 줄여요"
@@ -112,7 +113,7 @@ internal fun RouteMap(game: MovingGame, modifier: Modifier) {
     }
 }
 
-/** 앞바퀴가 다음 정점에 접근할 때까지 남은 거리로 예고한다. */
+/** 트럭 중심에서 다음 언덕의 정점이나 골짜기 바닥까지 남은 거리로 예고한다. */
 private fun warning(r: Ride): String {
     val next = r.course.hills.firstOrNull { it.center > r.meters } ?: return ""
     val distance = next.center - r.meters

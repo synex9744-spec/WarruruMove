@@ -22,13 +22,16 @@ class OverlayTest {
 
     @Test fun helpCanBeDismissedByTouch() {
         touch("HELP")
+        ui.onNodeWithTag("start").assertDoesNotExist()
         touch("closeHelp")
         ui.onNodeWithTag("closeHelp").assertDoesNotExist()
+        ui.onNodeWithTag("start").assertIsDisplayed()
     }
 
     @Test fun pauseCanReturnToTheReadyScreen() {
         touch("start")
         touch("PAUSE")
+        ui.onNodeWithTag("pedal").assertDoesNotExist()
         touch("resume")
         ui.onNodeWithTag("resume").assertDoesNotExist()
         ui.onNodeWithTag("pedal").assertIsDisplayed()

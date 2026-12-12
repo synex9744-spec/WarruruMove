@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kr.warruru.move.GameLoop
@@ -33,19 +34,21 @@ fun MovingDay(game: MovingGame) {
     BoxWithConstraints(Modifier.fillMaxSize().background(plum).windowInsetsPadding(WindowInsets.safeDrawing)) {
         val wide = maxWidth > maxHeight * 1.15f
         val home = page == Page.HOME || page == Page.HELP
+        val modal = page == Page.PAUSE || page == Page.RESULT || page == Page.HELP
+        val content = if (modal) Modifier.clearAndSetSemantics { } else Modifier
         if (wide) {
             val panelWidth = (maxWidth * .41f).coerceIn(minOf(304.dp, maxWidth * .51f), maxWidth * .51f)
-            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Row(content.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Scene(game, home, Modifier.weight(1f).fillMaxHeight())
                 Dock(game, home, Modifier.width(panelWidth).verticalScroll(rememberScrollState()))
             }
         } else {
-            Column(Modifier.fillMaxSize()) {
+            Column(content.fillMaxSize()) {
                 Scene(game, home, Modifier.fillMaxWidth().weight(1f))
                 Dock(game, home, Modifier.fillMaxWidth())
             }
         }
-        if (page == Page.PAUSE || page == Page.RESULT || page == Page.HELP) PopUp(game)
+        if (modal) PopUp(game)
     }
 }
 

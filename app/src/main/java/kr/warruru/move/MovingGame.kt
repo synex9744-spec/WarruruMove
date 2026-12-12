@@ -99,9 +99,10 @@ class MovingGame(app: Application) : AndroidViewModel(app) {
             serial++
             page = Page.DRIVE
         }
+        // 짧은 접근성 가속 도중 실제 터치가 시작되면 남은 자동 해제를 지운다.
+        pulse = 0
         if (pressed == down) return
         pressed = down
-        pulse = 0
         trace(if (down) "GAS" else "BRAKE")
     }
 
