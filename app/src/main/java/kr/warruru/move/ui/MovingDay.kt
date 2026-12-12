@@ -10,7 +10,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.nativeCanvas
@@ -35,9 +34,10 @@ fun MovingDay(game: MovingGame) {
         val wide = maxWidth > maxHeight * 1.15f
         val home = page == Page.HOME || page == Page.HELP
         if (wide) {
+            val panelWidth = maxWidth * .41f
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Scene(game, home, Modifier.weight(1f).fillMaxHeight())
-                Dock(game, home, Modifier.width(maxWidth * .41f).verticalScroll(rememberScrollState()))
+                Dock(game, home, Modifier.width(panelWidth).verticalScroll(rememberScrollState()))
             }
         } else {
             Column(Modifier.fillMaxSize()) {

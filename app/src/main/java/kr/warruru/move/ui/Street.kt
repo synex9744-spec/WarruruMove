@@ -1,6 +1,5 @@
 package kr.warruru.move.ui
 
-import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -8,11 +7,9 @@ import androidx.compose.ui.graphics.nativeCanvas
 import kr.warruru.move.game.Course
 import kr.warruru.move.game.Ride
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 private data class Palette(val sky: IntArray, val peaks: IntArray, val houses: IntArray,
     val light: Int, val earth: Int, val rocks: Int)
