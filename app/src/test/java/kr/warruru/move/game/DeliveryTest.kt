@@ -5,6 +5,12 @@ import org.junit.Test
 import java.util.Locale
 
 class DeliveryTest {
+    @Test fun remainingDistanceDoesNotSayZeroBeforeArrival() {
+        assertEquals(156, Ride(Course.SUNSET, meters = 12.544).remainingMeters)
+        assertEquals(1, Ride(Course.ALLEY, meters = 119.99).remainingMeters)
+        assertEquals(0, Ride(Course.ALLEY, meters = 120.0).remainingMeters)
+    }
+
     private fun drive(c: Course, cap: Double): Ride {
         var r = Ride(c)
         var gas = true

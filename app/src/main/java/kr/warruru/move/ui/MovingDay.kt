@@ -163,7 +163,7 @@ private fun PopUp(game: MovingGame) {
                 }
                 Page.PAUSE -> {
                     Label("잠깐 정차", 25, butter, FontWeight.Black)
-                    Label("${game.course.title}   ·   짐 ${game.ride.cargo}개   ·   ${game.ride.remaining.toInt()}m 남음", 14, pale)
+                    Label("${game.course.title}   ·   짐 ${game.ride.cargo}개   ·   ${game.ride.remainingMeters}m 남음", 14, pale)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RoundButton(if (game.sound) Symbol.SOUND else Symbol.MUTE, game::toggleSound)
                         Spacer(Modifier.width(12.dp))

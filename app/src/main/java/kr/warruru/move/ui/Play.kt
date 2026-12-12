@@ -40,7 +40,7 @@ internal fun DriveHeader(game: MovingGame) {
 @Composable
 private fun Status(game: MovingGame) {
     val stats by remember(game) {
-        derivedStateOf { Triple(game.ride.cargo, ceil(game.ride.remaining).toInt(), ceil(game.ride.timeLeft).toInt()) }
+        derivedStateOf { Triple(game.ride.cargo, game.ride.remainingMeters, ceil(game.ride.timeLeft).toInt()) }
     }
     val (cargo, left, clock) = stats
     Row(Modifier.fillMaxWidth().height(53.dp).background(paper.copy(.94f), RoundedCornerShape(16.dp))
@@ -60,7 +60,7 @@ internal fun RoadNotice(game: MovingGame, modifier: Modifier) {
             when {
                 game.page == Page.READY -> "페달을 누르면 출발해요"
                 r.dropAge < 1.0 -> listOf("화분", "상자", "소파", "작은 상자").getOrNull(5 - r.cargo)
-                    ?.let { "$it 떨어졌다!" }.orEmpty()
+                    ?.let { "앗, $it 떨어졌다!" }.orEmpty()
                 r.tension >= .94 -> "와르르!  속도를 줄여요"
                 r.tension >= .73 -> "짐이 기울어요!"
                 r.remaining < 13 -> "도착지 앞이에요"

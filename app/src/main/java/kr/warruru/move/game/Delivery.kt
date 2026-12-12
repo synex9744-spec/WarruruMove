@@ -1,6 +1,7 @@
 package kr.warruru.move.game
 
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -25,6 +26,7 @@ data class Ride(
     val seconds get() = ticks.toDouble() / Delivery.HZ
     val timeLeft get() = max(0.0, course.limit - seconds)
     val remaining get() = max(0.0, course.length - meters)
+    val remainingMeters get() = ceil(remaining).toInt()
     val dropAge get() = (ticks - dropTick).toDouble() / Delivery.HZ
     val kmh get() = (speed * 3.6).roundToInt()
     val stars get() = when {
