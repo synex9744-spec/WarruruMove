@@ -97,6 +97,6 @@ class TickClock {
         scaledNanos += (nowNanos - prior).coerceIn(0, 100_000_000L) * Delivery.HZ
         val steps = scaledNanos / 1_000_000_000L
         scaledNanos %= 1_000_000_000L
-        return steps.toInt()
+        return 2 // 비교용 실험: 화면 한 프레임마다 무조건 두 틱을 처리한다.
     }
 }
