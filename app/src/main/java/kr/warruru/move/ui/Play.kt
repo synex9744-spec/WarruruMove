@@ -11,6 +11,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kr.warruru.move.MovingGame
@@ -21,30 +24,32 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 @Composable
-internal fun DriveHeader(game: MovingGame) {
+internal fun DriveHeader(game: MovingGame, compact: Boolean) {
     val light = game.course == Course.NIGHT
     val ink = if (light) paper else plum
-    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = if (compact) 10.dp else 18.dp,
+        vertical = if (compact) 3.dp else 10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Label("와르르 이삿날", 21, ink, FontWeight.Black)
-                Label("0${game.course.ordinal + 1}   /   ${game.course.title}", 13, ink)
+                if (!compact) Label("와르르 이삿날", 21, ink, FontWeight.Black)
+                Label("0${game.course.ordinal + 1}   /   ${game.course.title}", if (compact) 16 else 13, ink)
             }
             RoundButton(Symbol.PAUSE) { game.pause("button") }
         }
-        Spacer(Modifier.height(11.dp))
-        Status(game)
+        Spacer(Modifier.height(if (compact) 3.dp else 11.dp))
+        Status(game, compact)
     }
 }
 
 @Composable
-private fun Status(game: MovingGame) {
+private fun Status(game: MovingGame, compact: Boolean) {
     val stats by remember(game) {
         derivedStateOf { Triple(game.ride.cargo, game.ride.remainingMeters, ceil(game.ride.timeLeft).toInt()) }
     }
     val (cargo, left, clock) = stats
-    Row(Modifier.fillMaxWidth().height(53.dp).background(paper.copy(.94f), RoundedCornerShape(16.dp))
-        .padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically,
+    Row(Modifier.fillMaxWidth().height(if (compact) 36.dp else 53.dp)
+        .background(paper.copy(.94f), RoundedCornerShape(16.dp))
+        .padding(horizontal = if (compact) 10.dp else 15.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween) {
         Label("짐  $cargo / 6", 16, if (cargo < 4) Color(0xFFAB2430) else plum, FontWeight.Black)
         Label("도착까지 ${left}m", 14, plum)
@@ -53,7 +58,7 @@ private fun Status(game: MovingGame) {
 }
 
 @Composable
-internal fun RoadNotice(game: MovingGame, modifier: Modifier) {
+internal fun RoadNotice(game: MovingGame, modifier: Modifier, compact: Boolean) {
     val note by remember(game) {
         derivedStateOf {
             val r = game.ride
@@ -69,14 +74,43 @@ internal fun RoadNotice(game: MovingGame, modifier: Modifier) {
         }
     }
     if (note.isNotEmpty()) {
-        Box(modifier.clipNotice(game.page == Page.READY), contentAlignment = Alignment.Center) {
-            Label(note, 14, paper, FontWeight.ExtraBold, Modifier.padding(horizontal = 15.dp, vertical = 8.dp))
+        Box(modifier.clipNotice(game.page == Page.READY)
+            .padding(horizontal = 13.dp, vertical = if (compact) 4.dp else 8.dp),
+            contentAlignment = Alignment.Center) {
+            Label(note, if (compact) 12 else 14, paper, FontWeight.ExtraBold)
         }
     }
 }
 
 private fun Modifier.clipNotice(ready: Boolean) =
     background(if (ready) plum else Color(0xFFA03147), RoundedCornerShape(20.dp))
+
+/** 코스 전체의 실제 높이를 축약해서 현재 위치와 목적지를 함께 보여 준다. */
+@Composable
+internal fun RouteMap(game: MovingGame, modifier: Modifier) {
+    val course = game.course
+    val profile = remember(course) { FloatArray(181) { course.height(it * course.length / 180).toFloat() } }
+    Canvas(modifier.background(plum.copy(alpha = .78f), RoundedCornerShape(14.dp))
+        .padding(horizontal = 16.dp, vertical = 5.dp)) {
+        fun high(m: Float) = size.height * (.58f - m * .10f)
+        val path = Path().apply {
+            moveTo(0f, high(0f))
+            for (i in 1..180) lineTo(i * size.width / 180, high(profile[i]))
+        }
+        val r = game.ride
+        val x = (size.width * r.meters / course.length).toFloat()
+        val y = high(course.height(r.meters).toFloat())
+        drawPath(path, pale.copy(alpha = .62f), style = Stroke(2.dp.toPx()))
+        clipRect(right = x) {
+            drawPath(path, butter, style = Stroke(2.5.dp.toPx()))
+        }
+        drawCircle(plum, 6.dp.toPx(), Offset(x,y))
+        drawCircle(butter, 4.5.dp.toPx(), Offset(x,y))
+        val finish = size.width
+        drawLine(paper, Offset(finish, high(0f)), Offset(finish, 1.dp.toPx()), 1.5.dp.toPx())
+        drawRect(coral, Offset(finish, 1.dp.toPx()), Size(7.dp.toPx(),5.dp.toPx()))
+    }
+}
 
 /** 앞바퀴가 다음 정점에 접근할 때까지 남은 거리로 예고한다. */
 private fun warning(r: Ride): String {

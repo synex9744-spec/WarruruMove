@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
 import android.graphics.Typeface
+import androidx.core.graphics.withTranslation
 
 /** Compose Canvas 안에서 재사용하는 그림 도구. 색은 RRGGBB 정수로 쓴다. */
 internal class Ink(val canvas: Canvas) {
@@ -24,12 +25,11 @@ internal class Ink(val canvas: Canvas) {
     }
 
     inline fun group(x: Float = 0f, y: Float = 0f, scale: Float = 1f, angle: Float = 0f, block: Ink.() -> Unit) {
-        val count = canvas.save()
-        canvas.translate(x, y)
-        if (angle != 0f) canvas.rotate(angle)
-        if (scale != 1f) canvas.scale(scale, scale)
-        block()
-        canvas.restoreToCount(count)
+        canvas.withTranslation(x, y) {
+            if (angle != 0f) rotate(angle)
+            if (scale != 1f) scale(scale, scale)
+            block()
+        }
     }
 
     fun gradient(w: Float, h: Float, colors: IntArray, stops: FloatArray) {

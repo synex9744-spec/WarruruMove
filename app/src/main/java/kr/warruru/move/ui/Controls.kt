@@ -43,9 +43,9 @@ internal fun Modifier.modalBarrier() = pointerInteropFilter { true }
 @Composable
 internal fun Label(
     text: String, size: Int, color: Color = paper, weight: FontWeight = FontWeight.Bold,
-    modifier: Modifier = Modifier, lines: Int = 1, center: Boolean = false
+    lines: Int = 1, center: Boolean = false
 ) {
-    BasicText(text, modifier, style = TextStyle(
+    BasicText(text, style = TextStyle(
         color = color, fontSize = size.sp, fontWeight = weight, lineHeight = (size * 1.31f).sp,
         textAlign = if (center) TextAlign.Center else TextAlign.Start
     ), maxLines = lines, overflow = TextOverflow.Ellipsis)
@@ -150,7 +150,7 @@ internal fun Pedal(game: MovingGame) {
                 }
             }
             Spacer(Modifier.width(10.dp))
-            Label(if (pressed) "가속 중  ·  떼면 감속" else "꾹 누르면 가속  ·  떼면 감속", 17, plum, FontWeight.Black)
+            Label(if (pressed) "가속 중  ·  떼면 감속" else "누르면 가속  ·  떼면 감속", 16, plum, FontWeight.Black)
         }
     }
 }

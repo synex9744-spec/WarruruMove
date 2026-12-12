@@ -34,7 +34,7 @@ fun MovingDay(game: MovingGame) {
         val wide = maxWidth > maxHeight * 1.15f
         val home = page == Page.HOME || page == Page.HELP
         if (wide) {
-            val panelWidth = maxWidth * .41f
+            val panelWidth = (maxWidth * .41f).coerceIn(minOf(304.dp, maxWidth * .51f), maxWidth * .51f)
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Scene(game, home, Modifier.weight(1f).fillMaxHeight())
                 Dock(game, home, Modifier.width(panelWidth).verticalScroll(rememberScrollState()))
@@ -56,16 +56,26 @@ private fun Scene(game: MovingGame, home: Boolean, modifier: Modifier) {
         if (home) {
             HomeBanner(game)
         } else {
-            DriveHeader(game)
-            RoadNotice(game, Modifier.align(Alignment.TopCenter).padding(top = minOf(155.dp, maxHeight * .38f)))
+            val compact = maxHeight < 445.dp
+            DriveHeader(game, compact)
+            RoadNotice(game, Modifier.align(Alignment.TopCenter)
+                .padding(top = if (compact) 100.dp else 146.dp), compact)
+            if (maxHeight > 460.dp) {
+                RouteMap(game, Modifier.align(Alignment.BottomCenter)
+                    .padding(bottom = 16.dp).widthIn(max = 510.dp).fillMaxWidth(.88f).height(41.dp))
+            }
         }
     }
 }
 
 @Composable
 private fun Dock(game: MovingGame, home: Boolean, modifier: Modifier) {
-    val layout = modifier.widthIn(max = 660.dp).padding(horizontal = 21.dp, vertical = 20.dp)
-    if (home) CoursePicker(game, layout) else Dashboard(game, layout)
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val narrow = maxWidth < 325.dp
+        val layout = Modifier.widthIn(max = 620.dp).fillMaxWidth()
+            .padding(horizontal = if (narrow) 10.dp else 21.dp, vertical = 18.dp)
+        if (home) CoursePicker(game, layout, narrow) else Dashboard(game, layout)
+    }
 }
 
 @Composable
@@ -76,8 +86,8 @@ private fun HomeBanner(game: MovingGame) {
         RoundButton(Symbol.HELP, game::help)
     }
     Canvas(Modifier.fillMaxWidth().fillMaxHeight(.52f)) {
-        val s = minOf(size.width / 364f, size.height / 222f)
-        Ink(drawContext.canvas.nativeCanvas).group(size.width * .5f, size.height * .57f, s, -5f) {
+        val s = minOf(size.width / 364f, size.height / 252f)
+        Ink(drawContext.canvas.nativeCanvas).group(size.width * .5f, size.height * .503f, s, -5f) {
             fun title(y: Float, word: String, color: Int) {
                 letters(word, 0f, y + 5f, 62f, 0x42243B, 9f)
                 letters(word, 0f, y, 62f, 0x42243B, 8.5f)
@@ -96,16 +106,17 @@ private fun HomeBanner(game: MovingGame) {
 }
 
 @Composable
-private fun CoursePicker(game: MovingGame, modifier: Modifier) {
+private fun CoursePicker(game: MovingGame, modifier: Modifier, narrow: Boolean) {
     val road = game.course
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
             RoundButton(Symbol.PREV) { game.choose(-1) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Label("0${road.ordinal + 1}   ${road.title}", 22, paper, FontWeight.Black)
+                Label(if (narrow) road.title else "0${road.ordinal + 1}   ${road.title}",
+                    if (narrow) 17 else 21, paper, FontWeight.Black)
                 Spacer(Modifier.height(3.dp))
-                Label("${road.level}   ·   ${road.length.toInt()}m   ·   ${road.limit}초", 14, pale)
+                Label("${road.level} · ${road.length.toInt()}m · ${road.limit}초", if (narrow) 12 else 14, pale)
             }
             RoundButton(Symbol.NEXT) { game.choose(1) }
         }

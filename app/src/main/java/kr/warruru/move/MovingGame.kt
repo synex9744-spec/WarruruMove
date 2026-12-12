@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import kotlinx.coroutines.Job
 import kr.warruru.move.game.Course
@@ -51,14 +52,14 @@ class MovingGame(app: Application) : AndroidViewModel(app) {
 
     fun toggleSound() {
         sound = !sound
-        prefs.edit().putBoolean("sound", sound).apply()
+        prefs.edit { putBoolean("sound", sound) }
         play(Cue.CLICK)
     }
 
     fun choose(change: Int) {
         if (page != Page.HOME) return
         course = Course.entries[Math.floorMod(course.ordinal + change, Course.entries.size)]
-        prefs.edit().putInt("route", course.ordinal).apply()
+        prefs.edit { putInt("route", course.ordinal) }
         record = readBest()
         ride = Ride(course)
         play(Cue.CLICK)
@@ -181,8 +182,10 @@ class MovingGame(app: Application) : AndroidViewModel(app) {
         if (result.outcome == Outcome.ARRIVED) {
             improved = result.score > record.score
             record = Best(maxOf(record.score, result.score), maxOf(record.stars, result.stars))
-            prefs.edit().putInt("best_${course.name}", record.score)
-                .putInt("stars_${course.name}", record.stars).apply()
+            prefs.edit {
+                putInt("best_${course.name}", record.score)
+                putInt("stars_${course.name}", record.stars)
+            }
             play(Cue.WIN)
         } else {
             play(Cue.LOSE)
