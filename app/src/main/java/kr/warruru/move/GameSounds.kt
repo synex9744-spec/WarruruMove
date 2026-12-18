@@ -14,6 +14,25 @@ class GameSounds(context: Context) {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
     ).build()
     private val ids = Cue.entries.associateWith { pool.load(context, it.file, 1) }
-    fun play(cue: Cue) { pool.play(ids.getValue(cue), .45f, .45f, 1, 0, 1f) }
-    fun close() = pool.release()
+    fun play(cue: Cue) { pool.play(ids.getValue(cue), .78f, .78f, 1, 0, 1f) }
+    private val track = android.media.MediaPlayer.create(context, R.raw.music)?.apply {
+        isLooping = true
+        setVolume(.46f, .46f)
+    }
+
+    fun music(enabled: Boolean, rewind: Boolean) {
+        track?.apply {
+            if (enabled) {
+                if (!isPlaying) start()
+            } else {
+                if (isPlaying) pause()
+                if (rewind && currentPosition > 0) seekTo(0)
+            }
+        }
+    }
+
+    fun close() {
+        track?.release()
+        pool.release()
+    }
 }

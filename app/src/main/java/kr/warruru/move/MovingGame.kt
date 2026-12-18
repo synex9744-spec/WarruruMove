@@ -24,8 +24,25 @@ class MovingGame(app: Application) : AndroidViewModel(app) {
     private val audio = GameSounds(app)
     var sound by mutableStateOf(prefs.getBoolean("sound", true))
         private set
-    var page by mutableStateOf(Page.HOME)
-        private set
+    private var screen by mutableStateOf(Page.HOME)
+    var page: Page
+        get() = screen
+        private set(value) {
+            screen = value
+            syncMusic()
+        }
+
+    private var active = false
+    fun foreground(value: Boolean) {
+        active = value
+        syncMusic()
+    }
+
+    private fun syncMusic() {
+        audio.music(active && sound && page == Page.DRIVE,
+            page != Page.DRIVE && page != Page.PAUSE)
+    }
+
     var course by mutableStateOf(Course.entries.getOrElse(prefs.getInt("route", 0)) { Course.ALLEY })
         private set
     var ride by mutableStateOf(Ride(course))
@@ -52,6 +69,7 @@ class MovingGame(app: Application) : AndroidViewModel(app) {
 
     fun toggleSound() {
         sound = !sound
+        syncMusic()
         prefs.edit { putBoolean("sound", sound) }
         play(Cue.CLICK)
     }
