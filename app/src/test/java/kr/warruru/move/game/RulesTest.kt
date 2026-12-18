@@ -17,7 +17,7 @@ class RulesTest {
     }
 
     @Test fun droppingBelowThreeOverridesArrival() {
-        val r = Ride(Course.ALLEY, meters = 119.99, speed = 5.0, cargo = 3,
+        val r = Ride(Course.ALLEY, meters = Course.ALLEY.length - .01, speed = 5.0, cargo = 3,
             overload = Delivery.GRACE_TICKS - 1, tension = 1.4)
         val end = Delivery.step(r, true)
         assertEquals(Outcome.SPILLED, end.outcome)
@@ -43,13 +43,19 @@ class RulesTest {
     @Test fun starTargetsAreReachableOnEveryCourse() {
         for (c in Course.entries) {
             var r = Ride(c)
+            val cap = when (c) {
+                Course.ALLEY -> 10.5
+                Course.SUNSET -> 8.8
+                Course.NIGHT -> 8.2
+            }
             var gas = true
             while (r.outcome == Outcome.DRIVING) {
-                if (r.speed >= 8.2) gas = false
-                if (r.speed <= 6.45) gas = true
+                if (r.speed >= cap) gas = false
+                if (r.speed <= cap - 1.75) gas = true
                 r = Delivery.step(r, gas)
             }
             assertEquals(c.name, Outcome.ARRIVED, r.outcome)
+            assertTrue(c.name, r.seconds in 28.0..32.0)
             assertEquals(c.name, 3, r.stars)
             assertEquals(2, r.copy(cargo = 5).stars)
             assertEquals(2, r.copy(ticks = c.par * Delivery.HZ + 1).stars)

@@ -6,9 +6,9 @@ import java.util.Locale
 
 class DeliveryTest {
     @Test fun remainingDistanceDoesNotSayZeroBeforeArrival() {
-        assertEquals(156, Ride(Course.SUNSET, meters = 12.544).remainingMeters)
-        assertEquals(1, Ride(Course.ALLEY, meters = 119.99).remainingMeters)
-        assertEquals(0, Ride(Course.ALLEY, meters = 120.0).remainingMeters)
+        assertEquals(234, Ride(Course.SUNSET, meters = 12.544).remainingMeters)
+        assertEquals(1, Ride(Course.ALLEY, meters = Course.ALLEY.length - 0.01).remainingMeters)
+        assertEquals(0, Ride(Course.ALLEY, meters = Course.ALLEY.length).remainingMeters)
     }
 
     private fun drive(c: Course, cap: Double): Ride {
@@ -35,9 +35,25 @@ class DeliveryTest {
 
     @Test fun eachRoadCanBeFinishedIntact() {
         for (c in Course.entries) {
-            val rides = listOf(6.4, 7.2, 8.2, 9.5, 11.5, 15.0).map { drive(c, it) }
+            val rides = listOf(6.4, 7.2, 8.2, 8.5, 8.8, 9.0, 9.5, 10.0, 10.5, 11.5, 12.5, 13.5, 15.0).map { drive(c, it) }
             assertTrue(c.name, rides.any { it.outcome == Outcome.ARRIVED && it.cargo == 6 })
         }
+    }
+
+    @Test fun holdingPedalLosesFourItemsOnEveryRoad() {
+        for (course in Course.entries) {
+            val end = drive(course, 15.0)
+            assertEquals(Outcome.SPILLED, end.outcome)
+            assertEquals(2, end.cargo)
+            assertTrue(end.meters < course.length)
+        }
+    }
+
+    @Test fun speedPenaltyIncreasesOnLevelGround() {
+        val tensions = listOf(10.0, 11.0, 12.0, 14.0).map { speed ->
+            Delivery.step(Ride(Course.ALLEY, speed = speed), false).tension
+        }
+        assertTrue(tensions.zipWithNext().all { (a, b) -> a < b })
     }
 
     @Test fun noAccelerationLeadsToTimeoutAndTerminalStateIsFrozen() {

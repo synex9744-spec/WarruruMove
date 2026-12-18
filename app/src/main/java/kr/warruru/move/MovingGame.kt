@@ -43,8 +43,8 @@ class MovingGame(app: Application) : AndroidViewModel(app) {
     private var pulse = 0
     private var previouslyReady = false
 
-    private fun readBest() = Best(prefs.getInt("best_${course.name}", 0),
-        prefs.getInt("stars_${course.name}", 0))
+    private fun readBest() = Best(prefs.getInt("best_v2_${course.name}", 0),
+        prefs.getInt("stars_v2_${course.name}", 0))
 
     private fun play(cue: Cue) {
         if (sound) audio.play(cue)
@@ -184,8 +184,8 @@ class MovingGame(app: Application) : AndroidViewModel(app) {
             improved = result.score > record.score
             record = Best(maxOf(record.score, result.score), maxOf(record.stars, result.stars))
             prefs.edit {
-                putInt("best_${course.name}", record.score)
-                putInt("stars_${course.name}", record.stars)
+                putInt("best_v2_${course.name}", record.score)
+                putInt("stars_v2_${course.name}", record.stars)
             }
             play(Cue.WIN)
         } else {

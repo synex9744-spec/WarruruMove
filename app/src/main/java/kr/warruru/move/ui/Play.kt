@@ -69,6 +69,7 @@ internal fun RoadNotice(game: MovingGame, modifier: Modifier, compact: Boolean) 
                     ?.let { "앗, $it 떨어졌다!" }.orEmpty()
                 r.tension >= .94 -> "와르르!  속도를 줄여요"
                 r.tension >= .73 -> "짐이 기울어요!"
+                r.speed > 10.0 -> "과속!  페달을 놓아요"
                 r.remaining < 13 -> "도착지 앞이에요"
                 else -> warning(r)
             }

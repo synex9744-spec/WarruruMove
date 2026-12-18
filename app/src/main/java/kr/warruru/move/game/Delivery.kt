@@ -67,7 +67,9 @@ object Delivery {
 
         val shock = abs(pitchRate) * speed
         val stress = abs(lean) * 1.70 + abs(leanRate) * 0.088 + shock * 0.056
-        val load = (0.76 + 0.04 * r.cargo) * stress
+        // 36 km/h를 넘으면 고속 주행의 추가 하중이 초과 속도의 제곱에 비례한다.
+        val excess = max(0.0, speed - 10.0)
+        val load = (0.76 + 0.04 * r.cargo) * stress + 0.032 * excess * excess
         val tension = (r.tension + (load - r.tension) * 12.0 * DT).coerceIn(0.0, 1.5)
         val over = if (tension >= 1.0 && tick - r.dropTick > HZ) r.overload + 1 else 0
         val fell = over >= GRACE_TICKS
